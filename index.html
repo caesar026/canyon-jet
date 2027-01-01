@@ -54,7 +54,7 @@ body.inh>:not(canvas):not(#hangar):not(#ask):not(script){visibility:hidden}#hang
 <div id="stick"><div id="knob"></div></div>
 <div id="btns"><button id="fire"><span id="fk"><svg viewBox="0 0 24 24" width="30" height="30"><path fill="#222" d="M12 2c3 2.5 4 5.5 4 9v7H8v-7c0-3.500 1-6.500 4-9zM8 19h8v3H8z"/></svg></span></button><button id="boost">Boost</button><button id="missile">Missile</button><button id="skill">Skill</button></div><button id="down">Brake</button>
 <div id="menu"><h1>Canyon Jet</h1><p id="msg">Dodge the canyon. Down the red jets.</p><div id="mm"></div><button id="rev">Revive (keep bounty)</button><button id="dbl">2× cash-out</button><button id="go">Take off</button><button id="hbtn">Hangar</button><button id="arena" style="width:220px;flex:none">Map: Endless</button><button id="diff" style="width:220px;flex:none"></button><button id="how">Show tutorial</button><button id="mute">Music: on</button></div>
-<div id="hangar"><button id="back">Back</button><div id="list"></div></div>
+<div id="hangar"><button id="back">Back</button><button id="quit" style="display:none">Quit</button><div id="list"></div></div>
 <div id="ask"><p id="askt"></p><button id="yes">Upgrade</button><button id="no">Cancel</button></div>
 <div id="pz"><h2>Paused</h2><label for="sens">Stick sensitivity</label><input id="sens" type="range" min="0.6" max="1.4" step="0.1"><button id="rc" style="width:220px"></button><button id="gfx" style="width:220px"></button><button id="resume">Resume</button></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
@@ -74,7 +74,7 @@ Object.assign(sun.shadow.camera,{left:-220,right:220,top:220,bottom:-220,near:10
 const rnd=(x,y)=>{const n=Math.sin(x*127.1+y*311.7)*43758.5453;return n-Math.floor(n)};
 function noise(x,y){const i=Math.floor(x),j=Math.floor(y);let u=x-i,w=y-j;u*=u*(3-2*u);w*=w*(3-2*w);const a=rnd(i,j),b=rnd(i+1,j),c=rnd(i,j+1),d=rnd(i+1,j+1);return a+(b-a)*u+(c-a)*w+(a-b-c+d)*u*w}
 const smooth=v=>{v=Math.max(0,Math.min(1,v));return v*v*(3-2*v)};
-let FLAT=false;let ARENA=false;const HALF=6000;function ground(x,z){if(FLAT)return 10;const wall=ARENA?Math.pow(Math.max(0,(Math.max(Math.abs(x),Math.abs(z))-(HALF-900))/900),1.5)*1700:0;const wx=x+60*noise(x/170,z/170),c=Math.abs(Math.sin(wx*.0035+Math.sin(z*.0021)*2.2));
+let FLAT=false;let ARENA=false;const HALF=6000;function ground(x,z){if(FLAT)return 10;if(ARENA){const a=Math.max(Math.abs(x),Math.abs(z)),l=Math.min(Math.abs(x),Math.abs(z));if(a>HALF-1500&&a<HALF-550&&l<240)return 30}const wall=ARENA?Math.pow(Math.max(0,(Math.max(Math.abs(x),Math.abs(z))-(HALF-900))/900),1.5)*1700:0;const wx=x+60*noise(x/170,z/170),c=Math.abs(Math.sin(wx*.0035+Math.sin(z*.0021)*2.2));
 let t=Math.max(0,Math.min(1,(c-.08)/.42));const k=t*4,f=k-Math.floor(k);t=(Math.floor(k)+smooth((f-.55)/.45))/4;
 const gully=Math.max(0,1-Math.abs(noise(x/140,z/140)-.5)*9),ridge=1-Math.abs(2*noise(x/55,z/55)-1);
 const peak=smooth((noise(x/620+7,z/620+3)-.52)/.34);
@@ -186,7 +186,7 @@ function ding(){const o=A.createOscillator(),G=A.createGain(),n=A.currentTime;o.
 const sky=new THREE.Color(0xd9876a),white=new THREE.Color(0xe8d0c8);
 // rings, birds, feathers
 const rg=new THREE.TorusGeometry(16,1.6,6,24),rm=new THREE.MeshBasicMaterial({color:0x35f0ff});
-const rings=[...Array(7)].map(()=>{const m=new THREE.Mesh(rg,rm);S.add(m);return m});
+const rings=[...Array(3)].map(()=>{const m=new THREE.Mesh(rg,rm);S.add(m);return m});
 const wg=new THREE.BufferGeometry();wg.setAttribute('position',new THREE.Float32BufferAttribute([0,0,-1,0,0,1.4,5,0,.6],3));
 const bm=new THREE.MeshBasicMaterial({color:0x222831,side:THREE.DoubleSide});
 const birds=[...Array(26)].map(()=>{const b=new THREE.Group(),l=new THREE.Mesh(wg,bm),r=new THREE.Mesh(wg,bm);r.scale.x=-1;b.add(l,r);b.a=Math.random()*7;S.add(b);return b});
@@ -501,8 +501,22 @@ mm_.clearRect(0,0,110,110);
 if(ARENA){mm_.strokeStyle='#ff8a2a';mm_.lineWidth=3;mm_.beginPath();[[-1,-1],[1,-1],[1,1],[-1,1]].forEach(([a,b],i)=>{const[x,y]=at(a*(HALF-500),b*(HALF-500));i?mm_.lineTo(x,y):mm_.moveTo(x,y)});mm_.closePath();mm_.stroke()}
 for(const e of foes)if(e.visible)dot(e.position,e.civ?'#fff':e.ace?'#c060ff':'#ff3b30',3.5);
 for(const o of orbs)if(o.visible)dot(o.position,'#3dff7a',2.5);
+if(ARENA)for(const c of caves.children)dot(c.position,'#9aa0aa',4.5);
 if(gate.visible)dot(gate.position,'#3dff9a',5);
 mm_.fillStyle='#ffd21f';mm_.beginPath();mm_.moveTo(55,47);mm_.lineTo(60,61);mm_.lineTo(50,61);mm_.fill()}
+
+// cave hangars in the middle of each arena wall
+const caves=new THREE.Group();S.add(caves);const CAVE=HALF-570;let fromCave=false,netLeave=()=>{};
+const rock=new THREE.MeshStandardMaterial({color:0x8a8f98,roughness:1,flatShading:true}),black=new THREE.MeshBasicMaterial({color:0x050608,side:THREE.DoubleSide,fog:false});
+for(const[x,z]of[[1,0],[-1,0],[0,1],[0,-1]]){const c=new THREE.Group();c.position.set(x*CAVE,30,z*CAVE);c.rotation.y=x?Math.PI/2:0;
+c.add(new THREE.Mesh(new THREE.TorusGeometry(140,38,6,14,Math.PI),rock),new THREE.Mesh(new THREE.CircleGeometry(135,18,0,Math.PI),black));caves.add(c)}
+const arenaBase=arena;arena=()=>{arenaBase();caves.visible=ARENA;if(!ARENA||!play||inH)return;const a=Math.max(Math.abs(pos.x),Math.abs(pos.z)),l=Math.min(Math.abs(pos.x),Math.abs(pos.z));
+if(a>CAVE-50&&l<130&&pos.y<190){fromCave=true;netLeave();$('hbtn').onclick();$('back').textContent='Back to game';$('quit').style.display='block'}};
+const closeHangar=$('back').onclick;
+function leaveCave(){closeHangar();fromCave=false;$('back').textContent='Back';$('quit').style.display='none';for(const k in held)held[k]=false;jx=jy=0}
+$('back').onclick=()=>{if(!fromCave)return closeHangar();const x=Math.abs(pos.x)>Math.abs(pos.z);
+pos.set(x?Math.sign(pos.x)*(CAVE-500):0,180,x?0:Math.sign(pos.z)*(CAVE-500));yaw=Math.atan2(pos.x,pos.z);pitch=roll=vp=vr=0;loop=null;spin=0;hp=100;shield=5;ammo=MIS()[2];leaveCave()};
+$('quit').onclick=()=>{leaveCave();play=false;bounty=0;$('msg').textContent='You left the fight.';$('go').textContent='Fly again';$('menu').style.display='flex'};
 
 let pos,yaw,pitch,roll,v,thr,fuel,score,play=false,t=0,best=0,vp=0,vr=0;
 try{best=+localStorage.getItem('best')||0}catch(e){}
@@ -624,6 +638,11 @@ u.linkWithPopup(g).then(()=>location.reload()).catch(e=>e.code==='auth/credentia
 signOut.onclick=async()=>{await push();ref=null;KEYS.forEach(k=>localStorage.removeItem(k));sessionStorage.removeItem('synced');await auth.signOut();location.reload()};
 
 // online battles
+let civs=[],downed={},offset=0;
+// planes follow the same clock-based circles on every device; wrecks are shared in each player's record
+function setupCivs(){[0,1,0,1].forEach(civ);civs=foes.filter(e=>e.civ&&!e.remote);civs.forEach((e,i)=>{e.remote=e.sync=true;e.id_=i;e.down=0;e.hp=e.max});DB.ref('.info/serverTimeOffset').on('value',s=>offset=s.val()||0)}
+function flyCivs(){const now=Date.now()+offset;civs.forEach((e,i)=>{const R_=i>3?1900:900,a=now/1000*e.speed/R_+i*1.7,x=(i&1?2600:-2600)+Math.cos(a)*R_,z=(i&2?2600:-2600)+Math.sin(a)*R_;
+const back=now>e.down;if(back&&!e.visible&&e.hp<=0)e.hp=e.max;e.visible=back;e.position.set(x,Math.max(300,H(x,z)+130),z);e.h=Math.atan2(Math.sin(a),-Math.cos(a));e.rotation.set(0,e.h,0)})}
 const others={},tracers=[...Array(24)].map(()=>{const m=new THREE.Mesh(bg,theirs);m.visible=false;m.v=new THREE.Vector3();S.add(m);return m});
 const hit=(to,data)=>DB.ref('mp/hits/'+to).push(data);
 const myName=()=>nameBox.value.trim()||'Pilot-'+uid.slice(0,4);
@@ -632,6 +651,7 @@ function drop(id){const e=others[id];S.remove(e);e.tag.remove();foes.splice(foes
 function listen(){
 DB.ref('mp/players').on('value',snap=>{const all=snap.val()||{};for(const id in others)if(!all[id])drop(id);
 for(const id in all){if(id===uid)continue;const d=all[id],e=others[id]||addPlayer(id);if(e.stamp===d.t)continue;
+for(const i in d.kc||{})if(civs[i])civs[i].down=Math.max(civs[i].down,d.kc[i]+40000);
 const fresh=!e.stamp||performance.now()-e.seen>2000,dt=Math.max(.05,(d.t-(e.stamp||d.t))/1000);
 if(e.model!==d.j){e.model=d.j;dress(e,d.j);e.scale.setScalar(1.6)}
 if(fresh){e.position.set(d.x,d.y,d.z);e.move.set(0,0,0)}else e.move.set(d.x,d.y,d.z).sub(e.goal).divideScalar(dt);
@@ -640,23 +660,24 @@ err=>pop('Online error: '+err.code));
 const mine=DB.ref('mp/hits/'+uid);mine.remove();
 mine.on('child_added',snap=>{const h=snap.val();snap.ref.remove();
 if(h.kill!==undefined){kills++;bounty+=200+h.kill;pop('You downed '+h.name+'!');return}
-if(!play||spin||shield>0)return;hp-=h.dmg*tough();attacker=h.by;hitAt=performance.now();flash=.3;calm=0;pop('You are hit!')})}
-const hurt=damage;damage=(e,n)=>{if(!e.remote)return hurt(e,n);mark=.15;hit(e.info.id,{by:uid,dmg:n*7})};
-function smooth_(dt){const now=performance.now();for(const id in others){const e=others[id],d=e.info;if(!d)continue;
+if(!play||inH||spin||shield>0)return;hp-=h.dmg*tough();attacker=h.by;hitAt=performance.now();flash=.3;calm=0;pop('You are hit!')})}
+const hurt=damage;damage=(e,n)=>{if(e.sync){hurt(e,n);if(e.hp<=0){e.down=Date.now()+offset+40000;downed[e.id_]=Date.now()+offset}return}if(!e.remote)return hurt(e,n);mark=.15;hit(e.info.id,{by:uid,dmg:n*7})};
+function smooth_(dt){flyCivs();const now=performance.now();for(const id in others){const e=others[id],d=e.info;if(!d)continue;
 e.visible=now-e.seen<5000&&!d.g;e.goal.addScaledVector(e.move,dt);e.position.lerp(e.goal,Math.min(1,dt*10));e.rotation.set(d.p,d.yaw,d.r,'YXZ');
 if(e.visible&&d.f&&Math.random()<dt*9){const m=tracers.find(m=>!m.visible);if(m){m.visible=true;m.life=.6;m.position.copy(e.position);m.v.set(-Math.sin(d.yaw)*Math.cos(d.p),Math.sin(d.p),-Math.cos(d.yaw)*Math.cos(d.p)).multiplyScalar(900);m.lookAt(e.position.x+m.v.x,e.position.y+m.v.y,e.position.z+m.v.z)}}}
 for(const m of tracers)if(m.visible){m.life-=dt;m.position.addScaledVector(m.v,dt);m.visible=m.life>0}}
 function board(){const rows=Object.values(others).filter(e=>e.info).map(e=>[e.info.n,e.info.b,e.info.k,e.info.d]);rows.push([myName()+' (you)',Math.round(bounty),kills,deaths]);
 lb.textContent='MOST WANTED\n'+rows.sort((a,b)=>b[1]-a[1]).slice(0,6).map((r,i)=>`${i+1}. ${r[0]} $${r[1]}  ${r[2]}/${r[3]}`).join('\n')}
 const fight=combat;combat=dt=>{if(!MP)return fight(dt);slow=0;frz=0;smooth_(dt);fight(dt);smooth_(0);board();
-const now=performance.now();if(now-sent>100){sent=now;DB.ref('mp/players/'+uid).set({id:uid,n:myName(),x:pos.x,y:pos.y,z:pos.z,yaw,p:pitch,r:roll,j:H_.jet,hp:Math.max(0,Math.round(hp)),b:Math.round(bounty),k:kills,d:deaths,g:ghost>0,f:!!(held.fire||keys.KeyF)&&!cool,t:firebase.database.ServerValue.TIMESTAMP})}};
+const now=performance.now();if(now-sent>100){sent=now;DB.ref('mp/players/'+uid).set({id:uid,n:myName(),x:pos.x,y:pos.y,z:pos.z,yaw,p:pitch,r:roll,j:H_.jet,hp:Math.max(0,Math.round(hp)),b:Math.round(bounty),k:kills,d:deaths,kc:downed,g:ghost>0,f:!!(held.fire||keys.KeyF)&&!cool,t:firebase.database.ServerValue.TIMESTAMP})}};
 const draw=hud;hud=()=>{draw();if(!MP)return;for(const id in others){const e=others[id];if(e.info&&e.visible&&play)e.tag.firstChild.textContent=e.info.n+' '+Math.round(e.position.distanceTo(pos))+' m'}};
 const died=onDeath;onDeath=()=>{if(!MP)return died();deaths++;const by=performance.now()-hitAt<6000&&attacker;
 if(by)hit(by,{kill:Math.round(bounty*.5),name:myName()});$('msg').textContent=(by&&others[by]?'Shot down by '+others[by].info.n:'You crashed')+'. Bounty lost.';
 bounty=0;attacker=null;$('rev').style.display=$('dbl').style.display='none';DB.ref('mp/players/'+uid).remove()};
 const takeOff=$('go').onclick;$('go').onclick=()=>{if(MP)tut=false;takeOff();if(MP){pos.x+=(Math.random()-.5)*1200;pos.z+=(Math.random()-.5)*600;pos.y=Math.max(pos.y,H(pos.x,pos.z)+200);shield=5}};
- online.onclick=()=>{if(!uid){pop('Still connecting');return}
-if(!MP){MP=true;ARENA=true;tx=1e9;keep=()=>{};rival={n:0,lvl:0,stash:-1e12};goal=()=>'Hunt the richest pilot';for(const e of foes.splice(0)){e.visible=false;e.tag.style.display='none'}
+ netLeave=()=>{if(MP)DB.ref('mp/players/'+uid).remove()};
+online.onclick=()=>{if(!uid){pop('Still connecting');return}
+if(!MP){MP=true;ARENA=true;tx=1e9;keep=()=>{};rival={n:0,lvl:0,stash:-1e12};goal=()=>'Hunt the richest pilot';for(let i=foes.length-1;i>=0;i--)if(!foes[i].civ){const e=foes.splice(i,1)[0];e.visible=false;e.tag.style.display='none'}setupCivs();
 DB.ref('mp/players/'+uid).onDisconnect().remove();listen();online.textContent='Leave online';$('arena').style.display=$('how').style.display='none';$('go').click()}
 else{DB.ref('mp/players/'+uid).remove().then(()=>location.reload())}};
 }
