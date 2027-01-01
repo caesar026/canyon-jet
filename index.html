@@ -379,7 +379,7 @@ $('hp').style.width=Math.max(0,hp)+'%'}
 // on-screen markers and crosshair
 function screen(p){pv.copy(p).applyMatrix4(C.matrixWorldInverse);const behind=pv.z>0;pv.applyMatrix4(C.projectionMatrix);return[pv.x,pv.y,behind]}
 function hud(){C.updateMatrixWorld();const W2=innerWidth/2,H2=innerHeight/2;
-for(const e of foes){const g_=e.tag;g_.style.display=play&&e.visible?'block':'none';if(!play||!e.visible)continue;
+for(const e of foes){const g_=e.tag;const near=play&&e.visible&&(e===locked||e.position.distanceTo(pos)<600);g_.style.display=near?'block':'none';if(!near)continue;
 let[x,y,back]=screen(e.position);const off_=back||Math.abs(x)>.92||Math.abs(y)>.85;if(off_){if(back){x=-x;y=-y}const m=Math.max(Math.abs(x),Math.abs(y))||1;x=x/m*.9;y=y/m*.75}
 g_.style.transform=`translate(${W2+x*W2}px,${H2-y*H2}px)`;g_.className='tag'+(e.civ?' civ':'')+(e.ace?' ace':'')+(off_?' off':'')+(e===locked&&lock>1?' lock':'');
 g_.firstChild.textContent=(e.ace?rname()+' ':e.civ?'':ROLE[e.role].name+' ')+Math.round(e.position.distanceTo(pos))+' m';g_.querySelector&&(g_.querySelector('u').style.width=e.hp/e.max*100+'%')}
